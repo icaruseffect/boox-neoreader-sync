@@ -20,6 +20,7 @@ class SyncConfig private constructor(
     companion object {
         const val TARGET_CWA = "cwa"
         const val TARGET_KOSYNC = "kosync"
+        const val TARGET_BOOKORBIT = "bookorbit"
 
         fun get(context: Context): SyncConfig = SyncConfig(
             context.getSharedPreferences("booxsync_config", Context.MODE_PRIVATE),

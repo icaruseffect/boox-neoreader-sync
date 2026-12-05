@@ -44,6 +44,11 @@ class MainActivity : Activity() {
     private lateinit var kosyncUser: EditText
     private lateinit var kosyncPass: EditText
     private lateinit var kosyncInsecure: CheckBox
+    private lateinit var bookorbitEnabled: CheckBox
+    private lateinit var bookorbitUrl: EditText
+    private lateinit var bookorbitUser: EditText
+    private lateinit var bookorbitPass: EditText
+    private lateinit var bookorbitInsecure: CheckBox
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -118,6 +123,20 @@ class MainActivity : Activity() {
         root.addView(kosyncInsecure)
         root.addView(button("Test connection") { testConnection(SyncConfig.TARGET_KOSYNC) })
         root.addView(button("Register user") { registerKosync() })
+
+        root.addView(divider())
+        root.addView(header("BookOrbit"))
+        bookorbitEnabled = checkBox("Enabled", config.targetEnabled(SyncConfig.TARGET_BOOKORBIT))
+        root.addView(bookorbitEnabled)
+        bookorbitUrl = editText(config.baseUrl(SyncConfig.TARGET_BOOKORBIT), "https://host/api/v1/koreader")
+        root.addView(bookorbitUrl)
+        bookorbitUser = editText(config.username(SyncConfig.TARGET_BOOKORBIT), "username")
+        root.addView(bookorbitUser)
+        bookorbitPass = passwordEdit(config.password(SyncConfig.TARGET_BOOKORBIT))
+        root.addView(bookorbitPass)
+        bookorbitInsecure = checkBox("Allow insecure TLS", config.insecureTls(SyncConfig.TARGET_BOOKORBIT))
+        root.addView(bookorbitInsecure)
+        root.addView(button("Test connection") { testConnection(SyncConfig.TARGET_BOOKORBIT) })
 
         root.addView(divider())
         root.addView(button("Sync now") { onSyncNow() })
@@ -197,19 +216,27 @@ class MainActivity : Activity() {
         config.setUsername(SyncConfig.TARGET_KOSYNC, kosyncUser.text.toString())
         config.setPassword(SyncConfig.TARGET_KOSYNC, kosyncPass.text.toString())
         config.setInsecureTls(SyncConfig.TARGET_KOSYNC, kosyncInsecure.isChecked)
+        config.setTargetEnabled(SyncConfig.TARGET_BOOKORBIT, bookorbitEnabled.isChecked)
+        config.setBaseUrl(SyncConfig.TARGET_BOOKORBIT, bookorbitUrl.text.toString())
+        config.setUsername(SyncConfig.TARGET_BOOKORBIT, bookorbitUser.text.toString())
+        config.setPassword(SyncConfig.TARGET_BOOKORBIT, bookorbitPass.text.toString())
+        config.setInsecureTls(SyncConfig.TARGET_BOOKORBIT, bookorbitInsecure.isChecked)
     }
 
     private fun buildTarget(key: String): SyncTarget? {
-        val url = if (key == SyncConfig.TARGET_CWA) {
-            config.baseUrl(SyncConfig.TARGET_CWA)
-        } else {
-            config.baseUrl(SyncConfig.TARGET_KOSYNC)
+        val url = when (key) {
+            SyncConfig.TARGET_CWA -> config.baseUrl(SyncConfig.TARGET_CWA)
+            SyncConfig.TARGET_KOSYNC -> config.baseUrl(SyncConfig.TARGET_KOSYNC)
+            else -> config.baseUrl(SyncConfig.TARGET_BOOKORBIT)
         }
         if (url.isBlank()) return null
-        return if (key == SyncConfig.TARGET_CWA) {
-            CwaTarget(url, config.username(key), config.password(key), config.insecureTls(key))
-        } else {
-            KosyncTarget(url, config.username(key), config.password(key), config.insecureTls(key))
+        return when (key) {
+            SyncConfig.TARGET_CWA ->
+                CwaTarget(url, config.username(key), config.password(key), config.insecureTls(key))
+            SyncConfig.TARGET_KOSYNC ->
+                KosyncTarget(url, config.username(key), config.password(key), config.insecureTls(key))
+            else ->
+                BookOrbitTarget(url, config.username(key), config.password(key), config.insecureTls(key))
         }
     }
 

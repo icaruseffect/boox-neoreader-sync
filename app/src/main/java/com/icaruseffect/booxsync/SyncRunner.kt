@@ -110,6 +110,14 @@ class SyncRunner(private val context: Context) {
                 insecureTls = config.insecureTls(SyncConfig.TARGET_KOSYNC)
             )
         }
+        if (config.targetEnabled(SyncConfig.TARGET_BOOKORBIT) && config.baseUrl(SyncConfig.TARGET_BOOKORBIT).isNotBlank()) {
+            list += BookOrbitTarget(
+                baseUrl = config.baseUrl(SyncConfig.TARGET_BOOKORBIT),
+                username = config.username(SyncConfig.TARGET_BOOKORBIT),
+                password = config.password(SyncConfig.TARGET_BOOKORBIT),
+                insecureTls = config.insecureTls(SyncConfig.TARGET_BOOKORBIT)
+            )
+        }
         return list
     }
 

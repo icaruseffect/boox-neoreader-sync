@@ -55,7 +55,7 @@ class BookOrbitTarget(
         Json.progressBody(document, progress, percentage, device, deviceId)
     ).toSyncResult()
 
-    fun fetchProgress(document: String): SyncResult =
+    override fun fetchProgress(document: String): SyncResult =
         client.get("/syncs/progress/$document").toSyncResult()
 
     companion object {

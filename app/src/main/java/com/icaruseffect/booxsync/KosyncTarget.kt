@@ -45,5 +45,5 @@ class KosyncTarget(
         Json.progressBody(document, progress, percentage, device, deviceId)
     ).toSyncResult()
 
-    fun fetchProgress(document: String): SyncResult = client.get("/syncs/progress/$document").toSyncResult()
+    override fun fetchProgress(document: String): SyncResult = client.get("/syncs/progress/$document").toSyncResult()
 }

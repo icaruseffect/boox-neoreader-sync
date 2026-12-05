@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -113,5 +114,17 @@ class CwaTargetTest {
         val result = impatient.push("d", "percent 1", 0.01, "dev", "id")
         assertTrue(result is SyncResult.TransportError)
         assertTrue(result.isTransient)
+    }
+
+    @Test
+    fun fetchProgressHitsDocumentEndpoint() {
+        server.createContext("/kosync/syncs/progress/digest42") { exchange ->
+            respond(exchange, 200, "{\"document\":\"digest42\",\"percentage\":0.73,\"progress\":\"percent 73\"}")
+        }
+        val result = target().fetchProgress("digest42")
+        assertTrue(result is SyncResult.Success)
+        val parsed = RemoteProgressParser.parse((result as SyncResult.Success).body)
+        assertNotNull(parsed)
+        assertEquals(0.73, parsed!!.percentage, 1e-9)
     }
 }

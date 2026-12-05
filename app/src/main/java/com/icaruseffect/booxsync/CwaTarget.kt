@@ -36,4 +36,7 @@ class CwaTarget(
         "/syncs/progress",
         Json.progressBody(document, progress, percentage, device, deviceId)
     ).toSyncResult()
+
+    override fun fetchProgress(document: String): SyncResult =
+        client.get("/syncs/progress/$document").toSyncResult()
 }

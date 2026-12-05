@@ -22,6 +22,15 @@ object ProgressDecoder {
         return fraction.coerceIn(0.0, 1.0)
     }
 
+    /** Total of a `cur/total` progress string (pages, percent or basis points); null when unresolvable. */
+    fun resolveTotal(progress: String?): Int? {
+        if (progress.isNullOrBlank() || progress == "NULL") return null
+        val parts = progress.split("/")
+        if (parts.size != 2) return null
+        val total = parts[1].trim().toIntOrNull() ?: return null
+        return if (total > 0) total else null
+    }
+
     fun toProgressString(raw: String?, fraction: Double): String {
         val safe = fraction.coerceIn(0.0, 1.0)
         val candidate = if (!raw.isNullOrBlank() && raw != "NULL") {

@@ -35,6 +35,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
     companion object {
         private const val PERIODIC_WORK = "booxsync_periodic"
         private const val MANUAL_WORK = "booxsync_manual"
+        private const val TRIGGERED_WORK = "booxsync_triggered"
 
         fun schedulePeriodic(context: Context) {
             val constraints = Constraints.Builder()
@@ -59,6 +60,26 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             WorkManager.getInstance(context).enqueueUniqueWork(
                 MANUAL_WORK,
                 ExistingWorkPolicy.REPLACE,
+                request
+            )
+        }
+
+        /**
+         * Queues an on-demand one-time sync (e.g. from the screen-off receiver).
+         * Network-gated like the periodic job; KEEP coalesces rapid triggers so an
+         * already-pending/running sync is not duplicated. SyncRunner still only pushes
+         * books whose progress actually changed.
+         */
+        fun enqueueTriggeredSync(context: Context) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val request = OneTimeWorkRequestBuilder<SyncWorker>()
+                .setConstraints(constraints)
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                TRIGGERED_WORK,
+                ExistingWorkPolicy.KEEP,
                 request
             )
         }

@@ -61,6 +61,11 @@ class SyncConfig private constructor(
         get() = prefs.getBoolean("auto_sync", false)
         set(value) = prefs.edit().putBoolean("auto_sync", value).apply()
 
+    /** Opt-in two-way sync: pull remote kosync progress back into NeoReader. */
+    var twoWayEnabled: Boolean
+        get() = prefs.getBoolean("two_way_sync", false)
+        set(value) = prefs.edit().putBoolean("two_way_sync", value).apply()
+
     /**
      * Best available system device name: the user-facing Android device name,
      * else the build model, else the build device codename.

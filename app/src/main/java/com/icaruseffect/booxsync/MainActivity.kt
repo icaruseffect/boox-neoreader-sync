@@ -31,7 +31,8 @@ class MainActivity : Activity() {
 
     private lateinit var statusView: TextView
     private lateinit var deviceNameEdit: EditText
-    private lateinit var autoSyncCheck: CheckBox
+    private lateinit var autoSyncButton: Button
+    private lateinit var twoWayCheck: CheckBox
 
     private lateinit var cwaEnabled: CheckBox
     private lateinit var cwaUrl: EditText
@@ -140,12 +141,15 @@ class MainActivity : Activity() {
 
         root.addView(divider())
         root.addView(button("Sync now") { onSyncNow() })
-        autoSyncCheck = checkBox("Enable auto-sync (every 15 min)", config.autoSyncEnabled)
-        root.addView(autoSyncCheck)
-        autoSyncCheck.setOnCheckedChangeListener { _, checked ->
-            config.autoSyncEnabled = checked
-            if (checked) SyncWorker.schedulePeriodic(this) else SyncWorker.cancelPeriodic(this)
-        }
+        autoSyncButton = button(
+            if (config.autoSyncEnabled) "Turn auto-sync off" else "Turn auto-sync on"
+        ) { onToggleAutoSync() }
+        root.addView(autoSyncButton)
+        twoWayCheck = checkBox(
+            "Two-way sync: pull remote progress into NeoReader",
+            config.twoWayEnabled
+        )
+        root.addView(twoWayCheck)
 
         statusView = TextView(this).apply {
             setPadding(0, dp(16), 0, 0)
@@ -165,6 +169,13 @@ class MainActivity : Activity() {
         statusView.text = "Sync queued…"
         statusHandler.postDelayed({ refreshStatus() }, 2500)
         statusHandler.postDelayed({ refreshStatus() }, 6000)
+    }
+
+    private fun onToggleAutoSync() {
+        val enabled = !config.autoSyncEnabled
+        config.autoSyncEnabled = enabled
+        if (enabled) SyncWorker.schedulePeriodic(this) else SyncWorker.cancelPeriodic(this)
+        refreshStatus()
     }
 
     private fun testConnection(targetKey: String) {
@@ -221,6 +232,7 @@ class MainActivity : Activity() {
         config.setUsername(SyncConfig.TARGET_BOOKORBIT, bookorbitUser.text.toString())
         config.setPassword(SyncConfig.TARGET_BOOKORBIT, bookorbitPass.text.toString())
         config.setInsecureTls(SyncConfig.TARGET_BOOKORBIT, bookorbitInsecure.isChecked)
+        config.twoWayEnabled = twoWayCheck.isChecked
     }
 
     private fun buildTarget(key: String): SyncTarget? {
@@ -248,10 +260,15 @@ class MainActivity : Activity() {
 
     private fun refreshStatus() {
         if (!::statusView.isInitialized) return
+        if (::autoSyncButton.isInitialized) {
+            autoSyncButton.text =
+                if (config.autoSyncEnabled) "Turn auto-sync off" else "Turn auto-sync on"
+        }
         val ts = config.lastRunTimestamp
         val tsText = if (ts > 0) Date(ts).toString() else "never"
         statusView.text = buildString {
             append("Last run: ").append(tsText).append('\n')
+            append("Auto-sync: ").append(if (config.autoSyncEnabled) "on" else "off").append('\n')
             append(config.lastRunSummary.ifEmpty { "No sync yet" })
         }
     }
